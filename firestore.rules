@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// DriveIQ Firestore Security Rules
+// Memastikan setiap user HANYA bisa membaca dan mengubah data kendaraannya sendiri.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /vehicles/{vehicleId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+
+        match /energyLogs/{logId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
+
+        match /expenseLogs/{logId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
+
+        match /maintenanceRules/{ruleId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
+      }
+    }
+
+    // Default deny untuk semua path lain
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
